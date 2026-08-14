@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>GiftCase</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
@@ -26,83 +25,80 @@
 
   .section-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 0 20px; margin: 20px 0 10px; }
 
-  /* LIVE */
   .live-wrap { padding: 0 16px; }
+  .live-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .live-dot { width: 8px; height: 8px; background: var(--red); border-radius: 50%; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+  .live-label { font-size: 12px; font-weight: 700; color: var(--red); letter-spacing: 1px; }
   .live-scroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
   .live-scroll::-webkit-scrollbar { display: none; }
-  .live-item { flex-shrink: 0; background: var(--card); border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-size: 12px; border: 1px solid #ffffff08; }
-  .live-gift-img { width: 32px; height: 32px; object-fit: contain; }
-  .live-gift-emoji { font-size: 24px; width: 32px; text-align: center; }
+  .live-item { flex-shrink: 0; background: var(--card); border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-size: 12px; border: 1px solid #ffffff08; white-space: nowrap; }
+  .live-media { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .live-media img { width: 32px; height: 32px; object-fit: contain; }
   .live-stars { color: var(--gold); font-weight: 600; }
 
-  /* GIFTS GRID */
   .gifts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
   .gift-card { background: var(--card); border-radius: 18px; overflow: hidden; border: 1px solid #ffffff08; cursor: pointer; transition: transform 0.15s; }
   .gift-card:active { transform: scale(0.96); }
 
-  .gift-img-wrap { height: 130px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #1e1e3a, #12122a); position: relative; overflow: hidden; }
-  .gift-img { width: 90px; height: 90px; object-fit: contain; }
-  .gift-emoji-fallback { font-size: 56px; }
-  .gift-lottie { width: 100px; height: 100px; }
+  .gift-img-wrap { height: 130px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #1e1e3a, #12122a); position: relative; }
+  .gift-img-wrap img { width: 90px; height: 90px; object-fit: contain; }
+  .gift-img-wrap .emoji-fallback { font-size: 56px; line-height: 1; }
 
   .limited-tag { position: absolute; top: 8px; left: 8px; background: var(--red); color: white; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
-  .animated-tag { position: absolute; top: 8px; right: 8px; background: var(--accent); color: white; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .anim-tag { position: absolute; top: 8px; right: 8px; background: var(--accent); color: white; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
 
   .gift-info { padding: 10px 12px 12px; }
   .gift-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gift-remaining { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .gift-sub { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
   .gift-price { font-size: 14px; font-weight: 700; color: var(--gold); }
 
-  /* ERROR */
   .error-box { margin: 20px 16px; background: #ef444420; border: 1px solid var(--red); border-radius: 14px; padding: 16px; text-align: center; font-size: 14px; color: var(--red); }
 
-  /* MODAL */
   .modal-overlay { position: fixed; inset: 0; background: #00000090; z-index: 200; display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
   .modal-overlay.open { opacity: 1; pointer-events: all; }
   .modal { background: var(--surface); border-radius: 24px 24px 0 0; width: 100%; padding: 20px 20px 40px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.32,0.72,0,1); }
   .modal-overlay.open .modal { transform: translateY(0); }
   .modal-handle { width: 36px; height: 4px; background: #ffffff20; border-radius: 2px; margin: 0 auto 20px; }
-  .modal-gift-preview { display: flex; justify-content: center; margin-bottom: 16px; }
-  .modal-gift-img { width: 100px; height: 100px; object-fit: contain; }
-  .modal-gift-emoji { font-size: 72px; text-align: center; }
-  .modal-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; text-align: center; }
-  .modal-stars { font-size: 18px; color: var(--gold); font-weight: 700; text-align: center; margin-bottom: 6px; }
-  .modal-remaining { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+  .modal-preview { display: flex; justify-content: center; margin-bottom: 14px; }
+  .modal-preview img { width: 100px; height: 100px; object-fit: contain; }
+  .modal-preview .emoji-fallback { font-size: 80px; line-height: 1; }
+  .modal-title { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 4px; }
+  .modal-stars { font-size: 18px; color: var(--gold); font-weight: 700; text-align: center; margin-bottom: 4px; }
+  .modal-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 20px; }
 
   .open-btn { width: 100%; padding: 16px; border-radius: 16px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; font-size: 17px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
   .open-btn:active { opacity: 0.8; }
-  .demo-btn { background: #1e3a5f; font-size: 15px; }
+  .demo-btn { background: linear-gradient(135deg, #1e3a5f, #1a3a2a); font-size: 15px; }
 
-  /* SPIN */
   .spin-screen { position: fixed; inset: 0; background: var(--bg); z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
   .spin-screen.open { opacity: 1; pointer-events: all; }
-  .spin-gift-wrap { width: 140px; height: 140px; animation: spinBounce 0.4s ease-in-out infinite alternate; }
-  .spin-gift-img { width: 140px; height: 140px; object-fit: contain; }
-  .spin-gift-emoji { font-size: 110px; text-align: center; line-height: 140px; }
-  @keyframes spinBounce { from { transform: scale(0.9) rotate(-6deg); } to { transform: scale(1.1) rotate(6deg); } }
+  .spin-wrap { width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; animation: spinBounce 0.4s ease-in-out infinite alternate; }
+  .spin-wrap img { width: 140px; height: 140px; object-fit: contain; }
+  .spin-wrap .emoji-fallback { font-size: 100px; line-height: 1; }
+  @keyframes spinBounce { from{transform:scale(0.9) rotate(-6deg)} to{transform:scale(1.1) rotate(6deg)} }
   .spin-text { margin-top: 30px; font-size: 18px; font-weight: 600; color: var(--muted); letter-spacing: 2px; animation: blink 1s infinite; }
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
 
-  /* RESULT */
-  .result-screen { position: fixed; inset: 0; background: var(--bg); z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .result-screen { position: fixed; inset: 0; background: var(--bg); z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; opacity: 0; pointer-events: none; transition: opacity 0.3s; overflow: hidden; }
   .result-screen.open { opacity: 1; pointer-events: all; }
-  .result-gift-wrap { width: 130px; height: 130px; margin-bottom: 20px; animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
-  .result-gift-img { width: 130px; height: 130px; object-fit: contain; }
-  .result-gift-emoji { font-size: 110px; text-align: center; }
-  @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .result-wrap { width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  .result-wrap img { width: 140px; height: 140px; object-fit: contain; }
+  .result-wrap .emoji-fallback { font-size: 110px; line-height: 1; }
+  @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
   .result-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
   .result-name { font-size: 26px; font-weight: 800; margin-bottom: 6px; text-align: center; }
   .result-stars { font-size: 22px; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
-  .result-demo-note { font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+  .result-note { font-size: 12px; color: var(--muted); margin-bottom: 28px; }
   .result-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-  .btn-try-again { padding: 15px; border-radius: 14px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .btn-close { padding: 14px; border-radius: 14px; border: 1px solid #ffffff15; background: transparent; color: var(--muted); font-size: 15px; cursor: pointer; }
+  .btn-again { padding: 15px; border-radius: 14px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .btn-close-r { padding: 14px; border-radius: 14px; border: 1px solid #ffffff15; background: transparent; color: var(--muted); font-size: 15px; cursor: pointer; }
 
-  .confetti { position: absolute; font-size: 22px; animation: fall 2s ease-in forwards; }
-  @keyframes fall { from { transform: translateY(-50px) rotate(0); opacity: 1; } to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+  .confetti { position: absolute; font-size: 22px; animation: fall 2s ease-in forwards; pointer-events: none; }
+  @keyframes fall { from{transform:translateY(-50px) rotate(0);opacity:1} to{transform:translateY(100vh) rotate(360deg);opacity:0} }
 
-  .stars-change { position: fixed; top: 70px; right: 20px; font-size: 18px; font-weight: 700; color: var(--gold); z-index: 500; animation: floatUp 1.5s ease forwards; pointer-events: none; }
-  @keyframes floatUp { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-60px); opacity: 0; } }
+  .float-text { position: fixed; top: 70px; right: 20px; font-size: 18px; font-weight: 700; color: var(--gold); z-index: 500; animation: floatUp 1.5s ease forwards; pointer-events: none; }
+  @keyframes floatUp { from{transform:translateY(0);opacity:1} to{transform:translateY(-60px);opacity:0} }
 
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid #ffffff10; display: flex; padding: 10px 0 20px; }
   .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); cursor: pointer; }
@@ -119,10 +115,15 @@
 </div>
 
 <div class="content">
-  <div class="section-title">🔴 Live</div>
+  <div class="section-title" style="margin-top:16px">
+    <div class="live-row" style="padding:0 20px;display:flex;align-items:center;gap:8px;margin:20px 0 10px">
+      <div class="live-dot"></div>
+      <span class="live-label">LIVE</span>
+    </div>
+  </div>
   <div class="live-wrap">
     <div class="live-scroll" id="liveScroll">
-      <div class="live-item"><span class="live-gift-emoji">🎁</span><div><div style="font-weight:600">Загрузка...</div></div></div>
+      <div class="live-item"><span style="font-size:22px">🎁</span><div><div style="font-weight:600">Загрузка...</div></div></div>
     </div>
   </div>
 
@@ -147,31 +148,31 @@
 <div class="modal-overlay" id="giftModal" onclick="closeModal(event)">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-gift-preview" id="modalPreview"></div>
-    <div class="modal-title" id="modalTitle">Подарок</div>
-    <div class="modal-stars" id="modalStars">⭐ 0</div>
-    <div class="modal-remaining" id="modalRemaining"></div>
-    <button class="open-btn" id="openRealBtn" onclick="startSpin(false)">⭐ Открыть</button>
-    <button class="open-btn demo-btn" onclick="startSpin(true)">🎮 Демо (бесплатно)</button>
+    <div class="modal-preview" id="modalPreview"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-stars" id="modalStars"></div>
+    <div class="modal-sub" id="modalSub"></div>
+    <button class="open-btn" id="openRealBtn" onclick="startSpin(false)"></button>
+    <button class="open-btn demo-btn" onclick="startSpin(true)">🎮 Демо — бесплатно</button>
   </div>
 </div>
 
 <!-- SPIN -->
 <div class="spin-screen" id="spinScreen">
-  <div class="spin-gift-wrap" id="spinGiftWrap"></div>
+  <div class="spin-wrap" id="spinWrap"></div>
   <div class="spin-text">ОТКРЫВАЕМ...</div>
 </div>
 
 <!-- RESULT -->
 <div class="result-screen" id="resultScreen">
   <div class="result-label">Вы выиграли!</div>
-  <div class="result-gift-wrap" id="resultGiftWrap"></div>
-  <div class="result-name" id="resultName">Подарок</div>
-  <div class="result-stars" id="resultStars">⭐ 0</div>
-  <div class="result-demo-note" id="resultDemoNote"></div>
+  <div class="result-wrap" id="resultWrap"></div>
+  <div class="result-name" id="resultName"></div>
+  <div class="result-stars" id="resultStars"></div>
+  <div class="result-note" id="resultNote"></div>
   <div class="result-btns">
-    <button class="btn-try-again" onclick="tryAgain()">🔄 Открыть ещё</button>
-    <button class="btn-close" onclick="closeResult()">Закрыть</button>
+    <button class="btn-again" onclick="tryAgain()">🔄 Открыть ещё</button>
+    <button class="btn-close-r" onclick="closeResult()">Закрыть</button>
   </div>
 </div>
 
@@ -186,99 +187,87 @@ if (window.Telegram?.WebApp) {
   Telegram.WebApp.expand();
 }
 
-// Создать img или emoji элемент для подарка
-function makeGiftMedia(gift, size = 90) {
-  if (gift.image_url) {
+// Создаёт img или emoji для подарка
+function makeMedia(gift, size) {
+  const src = gift.thumb_url || gift.image_url;
+  if (src) {
     const img = document.createElement('img');
-    img.src = `${API}/proxy-image?url=${encodeURIComponent(gift.image_url)}`;
-    img.style.width = size + 'px';
-    img.style.height = size + 'px';
+    img.width = size;
+    img.height = size;
     img.style.objectFit = 'contain';
+    img.src = `${API}/proxy-image?url=${encodeURIComponent(src)}`;
     img.onerror = () => {
       const span = document.createElement('span');
+      span.className = 'emoji-fallback';
       span.textContent = gift.emoji || '🎁';
-      span.style.fontSize = Math.round(size * 0.6) + 'px';
       img.replaceWith(span);
     };
     return img;
-  } else {
-    const span = document.createElement('span');
-    span.textContent = gift.emoji || '🎁';
-    span.style.fontSize = Math.round(size * 0.6) + 'px';
-    return span;
   }
+  const span = document.createElement('span');
+  span.className = 'emoji-fallback';
+  span.textContent = gift.emoji || '🎁';
+  return span;
+}
+
+function giftDisplayName(gift) {
+  if (!gift.set_name) return gift.emoji + ' Подарок';
+  return gift.set_name.replace(/Emoji|Gifts|Restricted/g, '').trim() || gift.emoji + ' Подарок';
 }
 
 async function loadGifts() {
   try {
     const res = await fetch(`${API}/gifts`);
     const data = await res.json();
-
-    if (!data.ok) throw new Error('API error');
+    if (!data.ok) throw new Error(JSON.stringify(data));
     allGifts = data.gifts;
-    renderGifts(allGifts);
-    updateLiveFeed();
+    renderGifts();
+    initLive();
   } catch(e) {
-    document.getElementById('giftsContainer').innerHTML = `
-      <div class="error-box">
-        ❌ Не удалось загрузить подарки<br>
-        <small style="color:var(--muted);margin-top:4px;display:block">${e.message}</small>
-      </div>`;
+    document.getElementById('giftsContainer').innerHTML =
+      `<div class="error-box">❌ Ошибка загрузки<br><small style="color:var(--muted)">${e.message}</small></div>`;
   }
 }
 
-function renderGifts(gifts) {
+function renderGifts() {
   const container = document.getElementById('giftsContainer');
   container.innerHTML = '';
   const grid = document.createElement('div');
   grid.className = 'gifts-grid';
 
-  gifts.forEach(gift => {
+  allGifts.forEach(gift => {
     const card = document.createElement('div');
     card.className = 'gift-card';
-    card.onclick = () => openGiftModal(gift);
+    card.onclick = () => openModal(gift);
 
-    // Image wrap
-    const imgWrap = document.createElement('div');
-    imgWrap.className = 'gift-img-wrap';
-
-    const media = makeGiftMedia(gift, 90);
-    imgWrap.appendChild(media);
+    const wrap = document.createElement('div');
+    wrap.className = 'gift-img-wrap';
+    wrap.appendChild(makeMedia(gift, 90));
 
     if (gift.is_limited) {
-      const tag = document.createElement('span');
-      tag.className = 'limited-tag';
-      tag.textContent = 'ЛИМИТ';
-      imgWrap.appendChild(tag);
+      const t = document.createElement('span');
+      t.className = 'limited-tag';
+      t.textContent = 'ЛИМИТ';
+      wrap.appendChild(t);
     }
     if (gift.is_animated) {
-      const tag = document.createElement('span');
-      tag.className = 'animated-tag';
-      tag.textContent = '✨';
-      imgWrap.appendChild(tag);
+      const t = document.createElement('span');
+      t.className = 'anim-tag';
+      t.textContent = '✨';
+      wrap.appendChild(t);
     }
 
-    // Info
     const info = document.createElement('div');
     info.className = 'gift-info';
-
-    const name = gift.set_name || `Подарок ${gift.stars}⭐`;
-    const displayName = name.replace('Emoji', '').replace('Gifts', '').trim() || `${gift.emoji} Подарок`;
-
-    let remainingText = '';
-    if (gift.is_limited && gift.remaining_count != null) {
-      remainingText = `Осталось: ${gift.remaining_count.toLocaleString()}`;
-    } else {
-      remainingText = 'Не лимитированный';
-    }
-
+    const sub = gift.is_limited && gift.remaining_count != null
+      ? `Осталось: ${gift.remaining_count.toLocaleString()}`
+      : 'Не лимитированный';
     info.innerHTML = `
-      <div class="gift-name">${displayName}</div>
-      <div class="gift-remaining">${remainingText}</div>
-      <div class="gift-price">⭐ ${gift.stars}</div>
-    `;
+      <div class="gift-name">${giftDisplayName(gift)}</div>
+      <div class="gift-sub">${sub}</div>
+      <div class="gift-price">⭐ ${gift.stars}</div>`;
 
-    card.appendChild(imgWrap);
+    card.appendChild(wrap);
     card.appendChild(info);
     grid.appendChild(card);
   });
@@ -286,60 +275,45 @@ function renderGifts(gifts) {
   container.appendChild(grid);
 }
 
-function openGiftModal(gift) {
+function openModal(gift) {
   currentGift = gift;
 
   const preview = document.getElementById('modalPreview');
   preview.innerHTML = '';
-  const media = makeGiftMedia(gift, 100);
-  preview.appendChild(media);
+  preview.appendChild(makeMedia(gift, 100));
 
-  const name = gift.set_name || `${gift.emoji} Подарок`;
-  document.getElementById('modalTitle').textContent = name.replace('Emoji','').replace('Gifts','').trim();
+  document.getElementById('modalTitle').textContent = giftDisplayName(gift);
   document.getElementById('modalStars').textContent = `⭐ ${gift.stars}`;
-
-  let rem = '';
-  if (gift.is_limited && gift.remaining_count != null) {
-    rem = `Осталось: ${gift.remaining_count.toLocaleString()} шт.`;
-  }
-  document.getElementById('modalRemaining').textContent = rem;
+  document.getElementById('modalSub').textContent = gift.is_limited && gift.remaining_count != null
+    ? `Осталось: ${gift.remaining_count.toLocaleString()} шт.` : '';
   document.getElementById('openRealBtn').textContent = `⭐ Открыть за ${gift.stars} звёзд`;
 
   document.getElementById('giftModal').classList.add('open');
 }
 
 function closeModal(e) {
-  if (e.target === document.getElementById('giftModal')) {
+  if (e.target === document.getElementById('giftModal'))
     document.getElementById('giftModal').classList.remove('open');
-  }
 }
 
 function startSpin(isDemo) {
-  if (!isDemo && currentGift.stars > balance) {
-    showFloat('❌ Недостаточно звёзд');
-    return;
-  }
+  if (!isDemo && currentGift.stars > balance) { showFloat('❌ Недостаточно звёзд'); return; }
   if (!isDemo) { balance -= currentGift.stars; updateBalance(); }
   document.getElementById('giftModal').classList.remove('open');
 
-  // Spin animation — крутим случайные подарки
-  const spinWrap = document.getElementById('spinGiftWrap');
+  const spinWrap = document.getElementById('spinWrap');
   let i = 0;
-  const interval = setInterval(() => {
+  const iv = setInterval(() => {
     spinWrap.innerHTML = '';
-    const rnd = allGifts[i % allGifts.length];
-    const m = makeGiftMedia(rnd, 140);
-    spinWrap.appendChild(m);
+    spinWrap.appendChild(makeMedia(allGifts[i % allGifts.length], 140));
     i++;
-  }, 130);
+  }, 120);
 
   document.getElementById('spinScreen').classList.add('open');
 
   setTimeout(() => {
-    clearInterval(interval);
+    clearInterval(iv);
     document.getElementById('spinScreen').classList.remove('open');
-
-    // Выбираем приз — любой из всех подарков случайно
     const prize = allGifts[Math.floor(Math.random() * allGifts.length)];
     if (!isDemo) { balance += prize.stars; updateBalance(); showFloat(`+⭐ ${prize.stars}`); }
     showResult(prize, isDemo);
@@ -347,24 +321,21 @@ function startSpin(isDemo) {
 }
 
 function showResult(gift, isDemo) {
-  const wrap = document.getElementById('resultGiftWrap');
+  const wrap = document.getElementById('resultWrap');
   wrap.innerHTML = '';
-  const m = makeGiftMedia(gift, 130);
-  wrap.appendChild(m);
-
-  const name = gift.set_name || `${gift.emoji} Подарок`;
-  document.getElementById('resultName').textContent = name.replace('Emoji','').replace('Gifts','').trim();
+  wrap.appendChild(makeMedia(gift, 140));
+  document.getElementById('resultName').textContent = giftDisplayName(gift);
   document.getElementById('resultStars').textContent = `⭐ ${gift.stars}`;
-  document.getElementById('resultDemoNote').textContent = isDemo ? '🎮 Демо — звёзды не зачислены' : '✅ Зачислено на счёт';
-
+  document.getElementById('resultNote').textContent = isDemo
+    ? '🎮 Демо — звёзды не зачислены' : '✅ Зачислено на счёт';
   launchConfetti(gift.emoji || '🎁');
   document.getElementById('resultScreen').classList.add('open');
 }
 
 function launchConfetti(emoji) {
   const screen = document.getElementById('resultScreen');
-  ['⭐','✨','🎉','💫', emoji].forEach((e, idx) => {
-    for (let i = 0; i < 3; i++) {
+  ['⭐','✨','🎉','💫', emoji].forEach((e, i) => {
+    for (let j = 0; j < 3; j++) {
       setTimeout(() => {
         const el = document.createElement('div');
         el.className = 'confetti';
@@ -374,63 +345,51 @@ function launchConfetti(emoji) {
         el.style.animationDuration = (1.5 + Math.random()) + 's';
         screen.appendChild(el);
         setTimeout(() => el.remove(), 3000);
-      }, idx * 80 + i * 200);
+      }, i * 80 + j * 200);
     }
   });
 }
 
 function tryAgain() {
   document.getElementById('resultScreen').classList.remove('open');
-  setTimeout(() => openGiftModal(currentGift), 200);
+  setTimeout(() => openModal(currentGift), 200);
 }
 function closeResult() { document.getElementById('resultScreen').classList.remove('open'); }
 function updateBalance() { document.getElementById('balance').textContent = balance.toLocaleString(); }
 function showFloat(text) {
   const el = document.createElement('div');
-  el.className = 'stars-change';
+  el.className = 'float-text';
   el.textContent = text;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 1500);
 }
 
-function updateLiveFeed() {
-  if (!allGifts.length) return;
-  const names = ['Саша','Петя','Аня','Лёша','Юля','Кирилл','Вика','Денис'];
+function initLive() {
+  const names = ['Саша','Петя','Аня','Лёша','Юля','Кирилл','Вика','Денис','Миша','Катя'];
   const scroll = document.getElementById('liveScroll');
   scroll.innerHTML = '';
-  // Заполняем начальный live
-  for (let i = 0; i < 5; i++) {
-    addLiveItem(names[Math.floor(Math.random()*names.length)], allGifts[Math.floor(Math.random()*allGifts.length)], scroll);
-  }
-  // Обновляем каждые 3 сек
-  setInterval(() => {
-    addLiveItem(names[Math.floor(Math.random()*names.length)], allGifts[Math.floor(Math.random()*allGifts.length)], scroll);
-    if (scroll.children.length > 10) scroll.lastChild.remove();
-  }, 3000);
-}
 
-function addLiveItem(name, gift, scroll) {
-  const item = document.createElement('div');
-  item.className = 'live-item';
+  const addItem = () => {
+    const gift = allGifts[Math.floor(Math.random() * allGifts.length)];
+    const name = names[Math.floor(Math.random() * names.length)];
+    const item = document.createElement('div');
+    item.className = 'live-item';
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'live-media';
+    mediaWrap.appendChild(makeMedia(gift, 32));
+    const info = document.createElement('div');
+    info.innerHTML = `<div style="font-weight:600">${name}</div><div class="live-stars">⭐ ${gift.stars}</div>`;
+    item.appendChild(mediaWrap);
+    item.appendChild(info);
+    scroll.prepend(item);
+    if (scroll.children.length > 12) scroll.lastChild.remove();
+  };
 
-  const mediaWrap = document.createElement('div');
-  mediaWrap.style.width = '32px';
-  mediaWrap.style.height = '32px';
-  mediaWrap.style.display = 'flex';
-  mediaWrap.style.alignItems = 'center';
-  mediaWrap.style.justifyContent = 'center';
-  const m = makeGiftMedia(gift, 32);
-  mediaWrap.appendChild(m);
-
-  const info = document.createElement('div');
-  info.innerHTML = `<div style="font-weight:600">${name}</div><div class="live-stars">⭐ ${gift.stars}</div>`;
-
-  item.appendChild(mediaWrap);
-  item.appendChild(info);
-  scroll.prepend(item);
+  for (let i = 0; i < 5; i++) addItem();
+  setInterval(addItem, 3000);
 }
 
 loadGifts();
 </script>
 </body>
-     </html>
+   </html>
