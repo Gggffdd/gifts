@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>GiftCase</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --card: #16213e;
+    --accent: #7c3aed;
+    --accent2: #a855f7;
+    --gold: #f59e0b;
+    --gold2: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #ffffff10;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-title {
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent2), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .balance-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--gold)30;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  /* DEMO BANNER */
+  .demo-banner {
+    margin: 14px 16px;
+    background: linear-gradient(135deg, #7c3aed20, #a855f720);
+    border: 1px solid var(--accent)50;
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--accent2);
+  }
+  .demo-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  /* SECTION */
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 20px;
+    margin: 20px 0 10px;
+  }
+
+  /* CASES GRID */
+  .cases-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .case-card {
+    background: var(--card);
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid #ffffff08;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    active: scale(0.97);
+    position: relative;
+  }
+  .case-card:active { transform: scale(0.97); }
+  .case-card.featured {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+  }
+
+  .case-emoji-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 110px;
+    font-size: 60px;
+    background: linear-gradient(160deg, #1e1e3a, #12122a);
+    position: relative;
+  }
+  .case-card.featured .case-emoji-wrap {
+    height: 90px;
+    width: 90px;
+    flex-shrink: 0;
+    border-radius: 0;
+    font-size: 48px;
+  }
+
+  .limited-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--red);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.4px;
+  }
+  .hot-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--gold);
+    color: #000;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .case-info {
+    padding: 10px 12px 12px;
+  }
+  .case-card.featured .case-info { padding: 12px 14px; }
+  .case-name {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .case-card.featured .case-name { font-size: 16px; }
+  .case-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .case-price {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .case-price.free { color: var(--green); }
+
+  /* LIVE FEED */
+  .live-wrap {
+    padding: 0 16px;
+    overflow: hidden;
+  }
+  .live-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.5; transform:scale(0.8); }
+  }
+  .live-label { font-size: 12px; font-weight: 700; color: var(--red); letter-spacing: 1px; }
+  .live-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .live-scroll::-webkit-scrollbar { display: none; }
+  .live-item {
+    flex-shrink: 0;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    border: 1px solid #ffffff08;
+    white-space: nowrap;
+  }
+  .live-gift { font-size: 22px; }
+  .live-stars { color: var(--gold); font-weight: 600; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: #00000090;
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    padding: 20px 20px 40px;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32,0.72,0,1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: #ffffff20;
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .modal-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  /* PRIZES LIST */
+  .prizes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .prize-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .prize-emoji { font-size: 28px; width: 36px; text-align: center; }
+  .prize-name { font-size: 14px; font-weight: 600; flex: 1; }
+  .prize-chance { font-size: 12px; color: var(--muted); }
+  .prize-stars { font-size: 13px; color: var(--gold); font-weight: 600; }
+
+  /* OPEN BUTTON */
+  .open-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .open-btn:active { opacity: 0.8; }
+  .open-btn.demo-btn {
+    background: linear-gradient(135deg, #1e3a5f, #1e4a3a);
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
+  /* SPIN ANIMATION SCREEN */
+  .spin-screen {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .spin-screen.open { opacity: 1; pointer-events: all; }
+
+  .spin-gift {
+    font-size: 100px;
+    animation: spinBounce 0.5s ease-in-out infinite alternate;
+    margin-bottom: 30px;
+  }
+  @keyframes spinBounce {
+    from { transform: scale(0.9) rotate(-5deg); }
+    to { transform: scale(1.1) rotate(5deg); }
+  }
+  .spin-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 2px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* RESULT SCREEN */
+  .result-screen {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .result-screen.open { opacity: 1; pointer-events: all; }
+
+  .result-gift-big {
+    font-size: 110px;
+    margin-bottom: 20px;
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .confetti { position: absolute; font-size: 24px; animation: fall 2s ease-in forwards; }
+  @keyframes fall {
+    from { transform: translateY(-50px) rotate(0); opacity: 1; }
+    to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+
+  .result-label { font-size: 14px; color: var(--muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .result-name { font-size: 28px; font-weight: 800; margin-bottom: 6px; text-align: center; }
+  .result-stars { font-size: 22px; color: var(--gold); font-weight: 700; margin-bottom: 30px; }
+  .result-demo-note { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+
+  .result-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .btn-try-again {
+    padding: 15px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-close {
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid #ffffff15;
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid #ffffff10;
+    display: flex;
+    padding: 10px 0 20px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .nav-item.active { color: var(--accent2); }
+  .nav-icon { font-size: 22px; }
+
+  .content { padding-bottom: 90px; }
+
+  /* Stars count animation */
+  .stars-change {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    z-index: 500;
+    animation: floatUp 1.5s ease forwards;
+  }
+  @keyframes floatUp {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-60px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">🎁 GiftCase</div>
+  <div class="balance-pill">⭐ <span id="balance">500</span></div>
+</div>
+
+<div class="content">
+
+  <div class="demo-banner">
+    <span class="demo-badge">DEMO</span>
+    <span>Демо-режим активен — звёзды не тратятся по-настоящему</span>
+  </div>
+
+  <!-- LIVE FEED -->
+  <div class="section-title">🔴 Live</div>
+  <div class="live-wrap">
+    <div class="live-scroll" id="liveScroll">
+      <div class="live-item"><span class="live-gift">💎</span><div><div style="font-weight:600">Алексей</div><div class="live-stars">⭐ 2 017</div></div></div>
+      <div class="live-item"><span class="live-gift">🌸</span><div><div style="font-weight:600">Маша</div><div class="live-stars">⭐ 1 161</div></div></div>
+      <div class="live-item"><span class="live-gift">🏆</span><div><div style="font-weight:600">Иван</div><div class="live-stars">⭐ 4 728</div></div></div>
+      <div class="live-item"><span class="live-gift">🎸</span><div><div style="font-weight:600">Дима</div><div class="live-stars">⭐ 501</div></div></div>
+      <div class="live-item"><span class="live-gift">🍀</span><div><div style="font-weight:600">Оля</div><div class="live-stars">⭐ 899</div></div></div>
+    </div>
+  </div>
+
+  <!-- CASES -->
+  <div class="section-title">Кейсы</div>
+  <div class="cases-grid">
+
+    <div class="case-card featured" onclick="openCase('starter')">
+      <div class="case-emoji-wrap">🎁<span class="hot-tag">🔥 ХИТ</span></div>
+      <div class="case-info">
+        <div class="case-name">Стартовый кейс</div>
+        <div class="case-desc">18 подарков · Отличный старт</div>
+        <div class="case-price free">✅ БЕСПЛАТНО</div>
+      </div>
+    </div>
+
+    <div class="case-card" onclick="openCase('classic')">
+      <div class="case-emoji-wrap">🎀</div>
+      <div class="case-info">
+        <div class="case-name">Классик</div>
+        <div class="case-desc">12 подарков</div>
+        <div class="case-price">⭐ 149</div>
+      </div>
+    </div>
+
+    <div class="case-card" onclick="openCase('premium')">
+      <div class="case-emoji-wrap">💎</div>
+      <div class="case-info">
+        <div class="case-name">Премиум</div>
+        <div class="case-desc">10 подарков</div>
+        <div class="case-price">⭐ 499</div>
+      </div>
+    </div>
+
+    <div class="case-card" onclick="openCase('mood')">
+      <div class="case-emoji-wrap">🎒<span class="limited-tag">ЛИМИТ</span></div>
+      <div class="case-info">
+        <div class="case-name">Mood</div>
+        <div class="case-desc">5 подарков</div>
+        <div class="case-price">⭐ 249</div>
+      </div>
+    </div>
+
+    <div class="case-card" onclick="openCase('skull')">
+      <div class="case-emoji-wrap">💀</div>
+      <div class="case-info">
+        <div class="case-name">Skull</div>
+        <div class="case-desc">8 подарков</div>
+        <div class="case-price">⭐ 249</div>
+      </div>
+    </div>
+
+    <div class="case-card" onclick="openCase('legend')">
+      <div class="case-emoji-wrap">👑<span class="limited-tag">ЛИМИТ</span></div>
+      <div class="case-info">
+        <div class="case-name">Легенда</div>
+        <div class="case-desc">5 подарков · Редкий</div>
+        <div class="case-price">⭐ 2 999</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active"><div class="nav-icon">📦</div>Кейсы</div>
+  <div class="nav-item"><div class="nav-icon">🎉</div>Конкурсы</div>
+  <div class="nav-item"><div class="nav-icon">✅</div>Задания</div>
+  <div class="nav-item"><div class="nav-icon">🏆</div>Лидеры</div>
+  <div class="nav-item"><div class="nav-icon">👤</div>Профиль</div>
+</div>
+
+<!-- CASE MODAL -->
+<div class="modal-overlay" id="caseModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">Кейс</div>
+    <div class="modal-subtitle" id="modalSubtitle">Возможные призы:</div>
+    <div class="prizes-list" id="prizesList"></div>
+    <button class="open-btn" id="openRealBtn" onclick="startSpin(false)">
+      ⭐ Открыть за <span id="modalPrice">149</span> звёзд
+    </button>
+    <button class="open-btn demo-btn" onclick="startSpin(true)">
+      🎮 Демо (бесплатно)
+    </button>
+  </div>
+</div>
+
+<!-- SPIN SCREEN -->
+<div class="spin-screen" id="spinScreen">
+  <div class="spin-gift" id="spinEmoji">🎁</div>
+  <div class="spin-text">ОТКРЫВАЕМ...</div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="result-screen" id="resultScreen">
+  <div class="result-label">Вы выиграли!</div>
+  <div class="result-gift-big" id="resultEmoji">🎁</div>
+  <div class="result-name" id="resultName">Подарок</div>
+  <div class="result-stars" id="resultStars">⭐ 500</div>
+  <div class="result-demo-note" id="resultDemoNote"></div>
+  <div class="result-btns">
+    <button class="btn-try-again" onclick="tryAgain()">🔄 Открыть ещё</button>
+    <button class="btn-close" onclick="closeResult()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+// DATA
+const CASES = {
+  starter: {
+    name: '🎁 Стартовый кейс',
+    price: 0,
+    prizes: [
+      { emoji: '🌸', name: 'Цветок', stars: 75, chance: '35%' },
+      { emoji: '🍀', name: 'Клевер', stars: 120, chance: '25%' },
+      { emoji: '🎀', name: 'Бантик', stars: 200, chance: '20%' },
+      { emoji: '🎸', name: 'Гитара', stars: 350, chance: '12%' },
+      { emoji: '💫', name: 'Комета', stars: 500, chance: '6%' },
+      { emoji: '💎', name: 'Кристалл', stars: 1200, chance: '2%' },
+    ]
+  },
+  classic: {
+    name: '🎀 Классик',
+    price: 149,
+    prizes: [
+      { emoji: '🧸', name: 'Мишка', stars: 100, chance: '30%' },
+      { emoji: '🎵', name: 'Плеер', stars: 199, chance: '25%' },
+      { emoji: '🌹', name: 'Роза', stars: 300, chance: '20%' },
+      { emoji: '🏺', name: 'Ваза', stars: 500, chance: '15%' },
+      { emoji: '🦋', name: 'Бабочка', stars: 900, chance: '8%' },
+      { emoji: '🏆', name: 'Трофей', stars: 2000, chance: '2%' },
+    ]
+  },
+  premium: {
+    name: '💎 Премиум',
+    price: 499,
+    prizes: [
+      { emoji: '💍', name: 'Кольцо', stars: 400, chance: '25%' },
+      { emoji: '🔮', name: 'Шар', stars: 800, chance: '25%' },
+      { emoji: '🌙', name: 'Луна', stars: 1200, chance: '20%' },
+      { emoji: '⭐', name: 'Звезда', stars: 2000, chance: '15%' },
+      { emoji: '💎', name: 'Алмаз', stars: 4000, chance: '10%' },
+      { emoji: '👑', name: 'Корона', stars: 10000, chance: '5%' },
+    ]
+  },
+  mood: {
+    name: '🎒 Mood',
+    price: 249,
+    prizes: [
+      { emoji: '🎒', name: 'Рюкзак', stars: 200, chance: '30%' },
+      { emoji: '🧁', name: 'Маффин', stars: 350, chance: '25%' },
+      { emoji: '🌈', name: 'Радуга', stars: 600, chance: '25%' },
+      { emoji: '🎠', name: 'Карусель', stars: 1200, chance: '15%' },
+      { emoji: '🦄', name: 'Единорог', stars: 3000, chance: '5%' },
+    ]
+  },
+  skull: {
+    name: '💀 Skull',
+    price: 249,
+    prizes: [
+      { emoji: '💀', name: 'Череп', stars: 200, chance: '30%' },
+      { emoji: '🕷️', name: 'Паук', stars: 400, chance: '25%' },
+      { emoji: '⚗️', name: 'Зелье', stars: 700, chance: '25%' },
+      { emoji: '🖤', name: 'Чёрное сердце', stars: 1500, chance: '15%' },
+      { emoji: '☠️', name: 'Пираты', stars: 4000, chance: '5%' },
+    ]
+  },
+  legend: {
+    name: '👑 Легенда',
+    price: 2999,
+    prizes: [
+      { emoji: '🏅', name: 'Медаль', stars: 2000, chance: '30%' },
+      { emoji: '🥇', name: 'Золото', stars: 5000, chance: '30%' },
+      { emoji: '🎖️', name: 'Орден', stars: 8000, chance: '20%' },
+      { emoji: '💫', name: 'Суперзвезда', stars: 15000, chance: '15%' },
+      { emoji: '👑', name: 'Абсолют', stars: 50000, chance: '5%' },
+    ]
+  }
+};
+
+let currentCase = null;
+let balance = 500;
+
+// Init Telegram
+if (window.Telegram?.WebApp) {
+  Telegram.WebApp.ready();
+  Telegram.WebApp.expand();
+}
+
+function openCase(caseId) {
+  currentCase = CASES[caseId];
+  document.getElementById('modalTitle').textContent = currentCase.name;
+  document.getElementById('modalPrice').textContent = currentCase.price === 0 ? 'БЕСПЛАТНО' : currentCase.price;
+
+  const realBtn = document.getElementById('openRealBtn');
+  if (currentCase.price === 0) {
+    realBtn.innerHTML = '✅ Открыть бесплатно';
+  } else {
+    realBtn.innerHTML = `⭐ Открыть за ${currentCase.price} звёзд`;
+  }
+
+  const list = document.getElementById('prizesList');
+  list.innerHTML = currentCase.prizes.map(p => `
+    <div class="prize-row">
+      <div class="prize-emoji">${p.emoji}</div>
+      <div class="prize-name">${p.name}</div>
+      <div class="prize-chance">${p.chance}</div>
+      <div class="prize-stars">⭐ ${p.stars.toLocaleString()}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('caseModal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('caseModal')) {
+    document.getElementById('caseModal').classList.remove('open');
+  }
+}
+
+function startSpin(isDemo) {
+  if (!isDemo) {
+    if (currentCase.price > balance) {
+      showFloatingText('❌ Недостаточно звёзд');
+      return;
+    }
+    if (currentCase.price > 0) {
+      balance -= currentCase.price;
+      updateBalance();
+    }
+  }
+
+  document.getElementById('caseModal').classList.remove('open');
+
+  // Show spinning screen
+  const spinScreen = document.getElementById('spinScreen');
+  const emojis = currentCase.prizes.map(p => p.emoji);
+  let i = 0;
+  const spinInterval = setInterval(() => {
+    document.getElementById('spinEmoji').textContent = emojis[i % emojis.length];
+    i++;
+  }, 120);
+
+  spinScreen.classList.add('open');
+
+  setTimeout(() => {
+    clearInterval(spinInterval);
+    spinScreen.classList.remove('open');
+
+    const prize = rollPrize(currentCase.prizes);
+
+    if (!isDemo) {
+      balance += prize.stars;
+      updateBalance();
+      showFloatingText(`+⭐ ${prize.stars.toLocaleString()}`);
+    }
+
+    showResult(prize, isDemo);
+  }, 2000);
+}
+
+function rollPrize(prizes) {
+  const chances = prizes.map(p => parseFloat(p.chance));
+  const total = chances.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < prizes.length; i++) {
+    r -= chances[i];
+    if (r <= 0) return prizes[i];
+  }
+  return prizes[prizes.length - 1];
+}
+
+function showResult(prize, isDemo) {
+  document.getElementById('resultEmoji').textContent = prize.emoji;
+  document.getElementById('resultName').textContent = prize.name;
+  document.getElementById('resultStars').textContent = `⭐ ${prize.stars.toLocaleString()}`;
+  document.getElementById('resultDemoNote').textContent = isDemo
+    ? '🎮 Демо-режим — звёзды не зачислены' : '✅ Подарок зачислен на счёт';
+
+  launchConfetti(prize.emoji);
+  document.getElementById('resultScreen').classList.add('open');
+}
+
+function launchConfetti(emoji) {
+  const confettiEmojis = ['⭐', '✨', '🎉', '💫', emoji];
+  const screen = document.getElementById('resultScreen');
+  for (let i = 0; i < 12; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.textContent = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-40px';
+      el.style.animationDuration = (1.5 + Math.random()) + 's';
+      screen.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }, i * 100);
+  }
+}
+
+function tryAgain() {
+  document.getElementById('resultScreen').classList.remove('open');
+  setTimeout(() => openCase(Object.keys(CASES).find(k => CASES[k] === currentCase)), 200);
+}
+
+function closeResult() {
+  document.getElementById('resultScreen').classList.remove('open');
+}
+
+function updateBalance() {
+  document.getElementById('balance').textContent = balance.toLocaleString();
+}
+
+function showFloatingText(text) {
+  const el = document.createElement('div');
+  el.className = 'stars-change';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+// Animate live feed
+setInterval(() => {
+  const names = ['Саша', 'Петя', 'Аня', 'Лёша', 'Юля', 'Кирилл', 'Вика'];
+  const all = Object.values(CASES).flatMap(c => c.prizes);
+  const p = all[Math.floor(Math.random() * all.length)];
+  const name = names[Math.floor(Math.random() * names.length)];
+  const scroll = document.getElementById('liveScroll');
+  const item = document.createElement('div');
+  item.className = 'live-item';
+  item.innerHTML = `<span class="live-gift">${p.emoji}</span><div><div style="font-weight:600">${name}</div><div class="live-stars">⭐ ${p.stars.toLocaleString()}</div></div>`;
+  scroll.prepend(item);
+  if (scroll.children.length > 10) scroll.lastChild.remove();
+}, 3000);
+</script>
+</body>
+</html>
